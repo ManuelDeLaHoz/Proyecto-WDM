@@ -3,36 +3,38 @@
 Proyecto del ramo **TEL-317 Redes Ópticas WDM** (USM, 2026-2).
 Autores: Manuel De La Hoz y Jesús Bustamante.
 
-Aplicación de escritorio en Python (Tkinter + Matplotlib) para planificar de forma preliminar una red de acceso FTTH sobre XGS-PON (UIT-T G.9807.1) en los cerros y el plan de Valparaíso. A partir de datos locales de OpenStreetMap, la aplicación selecciona la demanda, ubica la OLT, agrupa a los usuarios en splitters, traza las rutas de fibra sobre la red vial y verifica el presupuesto óptico de cada enlace.
+Aplicación de escritorio en Python (Tkinter + Matplotlib) para planificar de forma preliminar una red de acceso [FTTH](#g-ftth) sobre [XGS-PON](#g-xgspon) (UIT-T G.9807.1) en los cerros y el plan de Valparaíso. A partir de datos locales de [OpenStreetMap](#g-osm), la aplicación selecciona la demanda, ubica la [OLT](#g-olt), agrupa a los usuarios en [splitters](#g-splitter), traza las rutas de fibra sobre la red vial y verifica el [presupuesto óptico](#g-presupuesto) de cada enlace.
 
-**Resultado principal:** con las 1.533 unidades residenciales, splitter 1:32 y clase N1, se atiende el 99,2 % de la demanda. Permitir soportes nuevos, en vez de usar solo los 70 postes registrados en OSM, reduce la fibra de 3.563 a 2.201 km-fibra (38,2 % menos).
+**Resultado principal:** con las 1.533 unidades residenciales, splitter 1:32 y [clase N1](#g-clase), se atiende el 99,2 % de la demanda. Permitir [soportes nuevos](#g-soporte), en vez de usar solo los 70 postes registrados en OSM, reduce la fibra de 3.563 a 2.201 [km-fibra](#g-kmfibra) (38,2 % menos).
+
+> ¿Alguna palabra desconocida? Los términos con enlace llevan a su definición en el [Glosario](#glosario), al final de esta página.
 
 ## Qué hace
 
-- **Demanda:** elige unidades a partir de los edificios OSM del área de estudio, con distribución aleatoria o concentrada y una semilla reproducible. Por defecto usa los 1.472 edificios con uso residencial explícito (1.533 unidades). Opcionalmente suma los 17.713 edificios de uso incierto (`building=yes`) o una ampliación experimental con 204 direcciones OSM y 986 puntos hipotéticos sobre calles residenciales.
+- **Demanda:** elige unidades a partir de los edificios OSM del área de estudio, con distribución aleatoria o concentrada y una [semilla](#g-semilla) reproducible. Por defecto usa los 1.472 edificios con uso residencial explícito (1.533 unidades). Opcionalmente suma los 17.713 edificios de uso incierto ([`building=yes`](#g-tags)) o una ampliación experimental con 204 direcciones OSM y 986 puntos hipotéticos sobre calles residenciales.
 - **OLT:** la ubica de forma automática o deja marcarla en el mapa.
-- **Splitters y puertos:** razón 1:16, 1:32 o 1:64, número de puertos PON y agrupación con K-Means.
+- **Splitters y puertos:** razón 1:16, 1:32 o 1:64, número de [puertos PON](#g-puerto) y agrupación con [K-Means](#g-kmeans).
 - **Dos escenarios con la misma demanda y la misma OLT:**
-  - **A · Postes OSM:** splitters solo en postes registrados en OpenStreetMap.
+  - **A · Postes OSM:** splitters solo en [postes registrados en OpenStreetMap](#g-soporte).
   - **B · OSM + nuevos:** además propone soportes nuevos cerca de los centros de demanda.
-- **Presupuesto óptico:** clases N1, N2, E1 y E2, con margen de ingeniería y parámetros ópticos configurables.
-- **Resultados:** cobertura, km-fibra (feeder y distribución), comparación con un enlace punto a punto, causas de no servicio, margen mínimo, mapa por capas, historial de simulaciones y exportación a CSV, JSON y PDF.
+- **Presupuesto óptico:** clases N1, N2, E1 y E2, con [margen de ingeniería](#g-margen) y parámetros ópticos configurables.
+- **Resultados:** cobertura, km-fibra ([feeder](#g-feeder) y [distribución](#g-distribucion)), comparación con un enlace [punto a punto](#g-p2p), causas de no servicio, margen mínimo, mapa por capas, historial de simulaciones y exportación a CSV, JSON y PDF.
 - **Ayuda integrada:** cada sección de la interfaz explica los conceptos y supuestos del modelo.
 
 ## Método
 
 1. **Grafo vial:** red de calles OSM ponderada por el largo real de cada tramo (30.125 nodos y 32.719 tramos en 32,8 km²). Edificios y postes se proyectan al nodo vial más cercano.
-2. **Demanda:** una unidad por edificio, o la cantidad indicada en `building:flats`.
+2. **Demanda:** una unidad por edificio, o la cantidad indicada en [`building:flats`](#g-tags).
 3. **OLT automática:** evalúa 13 candidatos (12 centros de K-Means y el centroide de la demanda). Elige el que alcanza más unidades y, en caso de empate, el de menor distancia vial media.
-4. **Agrupamiento:** MiniBatch K-Means forma ⌈U/N⌉ grupos (U unidades, splitter 1:N) que indican dónde concentrar cada splitter.
-5. **Asignación voraz:** cada splitter recibe hasta N usuarios que cumplan capacidad, presupuesto óptico y una acometida de menos de 120 m hasta la calle.
-6. **Rutas:** Dijkstra traza el feeder y la distribución por las calles. Prim se calcula solo como referencia del corredor troncal.
+4. **Agrupamiento:** [MiniBatch K-Means](#g-kmeans) forma ⌈U/N⌉ grupos (U unidades, splitter 1:N) que indican dónde concentrar cada splitter.
+5. **Asignación [voraz](#g-voraz):** cada splitter recibe hasta N usuarios que cumplan capacidad, presupuesto óptico y una [acometida](#g-acometida) de menos de 120 m hasta la calle.
+6. **Rutas:** [Dijkstra](#g-dijkstra) traza el feeder y la distribución por las calles. [Prim](#g-prim) se calcula solo como referencia del corredor troncal.
 
-Cada ONU se valida con su propio enlace de largo $d$ (km):
+Cada [ONU](#g-onu) se valida con su propio enlace de largo $d$ (km):
 
 $$L = 0{,}35\,d + L_s + 2(0{,}5) + 4(0{,}1), \qquad L + M \le 29\ \text{dB}, \qquad L \ge 14\ \text{dB}$$
 
-donde $L_s$ es la pérdida del splitter (13,7, 17 o 20,5 dB para 1:16, 1:32 y 1:64), se suman 2 conectores y 4 empalmes, y $M = 3$ dB es el margen de ingeniería. Los límites corresponden a la clase N1. La capacidad por usuario es 9,95 Gb/s / N (0,311 Gb/s con 1:32).
+donde $L_s$ es la pérdida del splitter (13,7, 17 o 20,5 [dB](#g-db) para 1:16, 1:32 y 1:64), se suman 2 conectores y 4 empalmes, y $M = 3$ dB es el margen de ingeniería. Los límites corresponden a la clase N1. La capacidad por usuario es 9,95 Gb/s / N (0,311 Gb/s con 1:32).
 
 **Definiciones usadas en los resultados:**
 
@@ -97,7 +99,7 @@ Para reproducir el escenario nominal, presiona **Todas** (1.533 unidades residen
 | Splitters (postes OSM / soportes nuevos) | 48 / 0 | 5 / 43 |
 | Fibra PON (km-fibra) | 3.563 | 2.201 |
 | Diferencia con punto a punto (2.832 km-fibra) | +25,8 % | −22,3 % |
-| Corredor vial usado (km) | 155,4 | 147,1 |
+| [Corredor vial](#g-corredor) usado (km) | 155,4 | 147,1 |
 | Distancia máxima OLT–ONU (km) | 11,9 | 12,2 |
 | Margen mínimo sobre los 3 dB (dB) | 3,44 | 3,32 |
 
@@ -162,4 +164,44 @@ La aplicación crea la carpeta `outputs/` al ejecutarse. Ahí guarda el historia
 
 ## Datos y atribución
 
-Los datos geográficos provienen de © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) y están disponibles bajo la licencia Open Database License (ODbL). Corresponden a extractos locales de octubre de 2026.
+Los datos geográficos provienen de © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) y están disponibles bajo la licencia [Open Database License (ODbL)](#g-odbl). Corresponden a extractos locales de octubre de 2026.
+
+## Glosario
+
+### Red óptica
+
+- <a id="g-ftth"></a>**FTTH** (*Fiber To The Home*, fibra hasta el hogar): red en la que la fibra óptica llega hasta cada vivienda, en vez de terminar en un gabinete en la calle. [Más información](https://es.wikipedia.org/wiki/FTTx).
+- <a id="g-pon"></a>**PON** (*Passive Optical Network*, red óptica pasiva): red de fibra en la que, entre la central y los usuarios, solo hay fibra y divisores ópticos, sin equipos que necesiten energía. Varios usuarios comparten una misma fibra de la central. [Más información](https://es.wikipedia.org/wiki/Red_%C3%B3ptica_pasiva).
+- <a id="g-xgspon"></a>**XGS-PON:** estándar [PON](#g-pon) de la UIT-T con 10 Gb/s simétricos (de bajada y de subida) por puerto, definido en la recomendación [G.9807.1](https://www.itu.int/rec/T-REC-G.9807.1). [Más información](https://en.wikipedia.org/wiki/10G-PON) (en inglés).
+- <a id="g-olt"></a>**OLT** (*Optical Line Terminal*): equipo ubicado en la central del operador. Tiene los puertos PON desde los que sale la fibra hacia los usuarios.
+- <a id="g-onu"></a>**ONU** (*Optical Network Unit*): equipo instalado en la vivienda del usuario. Recibe la señal óptica y la convierte en conexión a internet.
+- <a id="g-puerto"></a>**Puerto PON:** cada salida de la OLT. Alimenta un splitter, y su capacidad (9,95 Gb/s) se reparte entre todos los usuarios de ese splitter.
+- <a id="g-splitter"></a>**Splitter 1:N:** divisor óptico pasivo que reparte la señal de una fibra entre N fibras. Cada división resta potencia: un splitter 1:32 introduce unos 17 dB de pérdida.
+- <a id="g-feeder"></a>**Feeder:** tramo de fibra que va desde la OLT hasta un splitter. Hay una fibra feeder por cada puerto PON usado.
+- <a id="g-distribucion"></a>**Distribución:** tramo de fibra que va desde el splitter hasta cada usuario. Hay una fibra de distribución por usuario.
+- <a id="g-acometida"></a>**Acometida:** último tramo entre la calle y el edificio. El modelo exige que mida menos de 120 m.
+- <a id="g-soporte"></a>**Poste OSM y soporte nuevo:** un poste OSM es un poste que ya está registrado en OpenStreetMap (70 en el área, sin verificar en terreno). Un soporte nuevo es un punto propuesto por el modelo para instalar un splitter donde no hay poste registrado.
+
+### Presupuesto óptico
+
+- <a id="g-db"></a>**dB (decibel):** unidad logarítmica para medir pérdida de potencia. Cada 3 dB de pérdida, la potencia queda aproximadamente a la mitad. [Más información](https://es.wikipedia.org/wiki/Decibelio).
+- <a id="g-presupuesto"></a>**Presupuesto óptico** (*power budget*): suma de todas las pérdidas de un enlace (fibra, splitter, conectores y empalmes). Para que la ONU funcione, esa suma debe quedar dentro del rango que admite la clase óptica.
+- <a id="g-clase"></a>**Clase óptica (N1, N2, E1, E2):** rangos de pérdida admisibles que define la norma. Por ejemplo, N1 admite entre 14 y 29 dB, y E1 entre 18 y 33 dB. Una clase más alta permite enlaces más largos o con más divisiones, pero requiere equipos más potentes.
+- <a id="g-margen"></a>**Margen de ingeniería:** reserva de dB que se deja sin usar para cubrir envejecimiento de la fibra, reparaciones o imprecisiones. Por defecto es 3 dB.
+
+### Métricas
+
+- <a id="g-kmfibra"></a>**km-fibra:** suma del largo de todas las fibras independientes de la red. Si dos fibras van por la misma calle, se cuentan las dos.
+- <a id="g-p2p"></a>**Punto a punto:** red de referencia en la que cada usuario tiene una fibra dedicada desde la OLT, sin splitters, por la ruta más corta. Sirve para medir cuánta fibra ahorra compartir el feeder.
+- <a id="g-corredor"></a>**Corredor vial:** kilómetros de calles distintas por donde pasa al menos una fibra, sin importar cuántas fibras lleve cada calle.
+
+### Datos y algoritmos
+
+- <a id="g-osm"></a>**OpenStreetMap (OSM):** mapa colaborativo y abierto del mundo, editado por voluntarios. De ahí salen las calles, los edificios y los postes. [Sitio oficial](https://www.openstreetmap.org).
+- <a id="g-tags"></a>**`building=yes` y `building:flats`:** etiquetas de OSM. `building=yes` marca un edificio sin indicar su uso, por lo que el modelo lo trata como de uso incierto. `building:flats` indica cuántas viviendas tiene un edificio. Más información sobre [`building`](https://wiki.openstreetmap.org/wiki/Key:building) y [`building:flats`](https://wiki.openstreetmap.org/wiki/Key:building:flats).
+- <a id="g-kmeans"></a>**K-Means y MiniBatch K-Means:** algoritmo que agrupa puntos en k grupos según su cercanía. Aquí agrupa a los usuarios para decidir dónde poner cada splitter. MiniBatch es una variante más rápida. Más información sobre [K-medias](https://es.wikipedia.org/wiki/K-medias) y la [implementación de scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.MiniBatchKMeans.html).
+- <a id="g-voraz"></a>**Asignación voraz** (*greedy*): estrategia que en cada paso toma la mejor opción disponible sin revisar las decisiones anteriores. Es rápida, pero no garantiza la mejor solución global.
+- <a id="g-dijkstra"></a>**Algoritmo de Dijkstra:** encuentra la ruta más corta entre dos puntos de una red, en este caso la red de calles. [Más información](https://es.wikipedia.org/wiki/Algoritmo_de_Dijkstra).
+- <a id="g-prim"></a>**Algoritmo de Prim:** encuentra el conjunto de tramos más corto que conecta todos los puntos de una red (árbol de expansión mínima). Aquí se usa solo como comparación. [Más información](https://es.wikipedia.org/wiki/Algoritmo_de_Prim).
+- <a id="g-semilla"></a>**Semilla:** número que fija el sorteo aleatorio de la demanda. Con la misma semilla y los mismos parámetros, se obtiene siempre la misma selección de usuarios.
+- <a id="g-odbl"></a>**ODbL** (*Open Database License*): licencia de los datos de OpenStreetMap. Permite usarlos libremente siempre que se cite la fuente y que las bases derivadas se compartan con la misma licencia. [Texto de la licencia](https://opendatacommons.org/licenses/odbl/).
