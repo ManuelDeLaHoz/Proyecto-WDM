@@ -1,0 +1,29 @@
+PLANIFICADOR FTTH-PON — VALPARAÍSO
+TEL-317 Redes Ópticas WDM
+Manuel De La Hoz · Jesús Bustamante
+
+Ejecución en Windows
+1. Extraer todos los archivos del ZIP en una carpeta.
+2. Instalar Python 3.10 o superior si no está instalado.
+3. Ejecutar INSTALAR.bat una vez (requiere Internet).
+4. Ejecutar INICIAR.bat. La simulación funciona sin Internet.
+
+Si ya se dispone de un entorno virtual con las dependencias, ejecutar main.py
+con el Python de ese entorno. Mantener data/ junto a main.py.
+
+Archivos: main.py (interfaz), motor.py (cálculos), ayuda.py (guía integrada),
+data/ (datos locales), requirements.txt y los dos archivos .bat.
+La carpeta outputs/ se genera automáticamente con historial y exportaciones.
+
+Prueba inicial: 500 usuarios, semilla 42, OLT automática, 1:32, 64 puertos,
+clase N1, margen de ingeniería de 3 dB. Para reproducir el escenario nominal:
+seleccionar las 1.533 unidades residenciales sin activar edificios sin tipo
+ni completar vacíos. La versión de scikit-learn puede cambiar la agrupación.
+
+Datos: © OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).
+Los datos son locales, de octubre de 2026. Los postes no han sido verificados.
+La demanda es potencial, no un censo; la ampliación incluye 204 direcciones OSM
+y 986 puntos hipotéticos sobre calles residenciales. No son viviendas verificadas.
+El modelo heurístico no garantiza optimalidad global ni factibilidad constructiva.
+Los parámetros ópticos de instalación son supuestos configurables.
+Referencia tecnológica: UIT-T G.9807.1 (XGS-PON).

@@ -1,1 +1,0 @@
-Los mapas, CSV y JSON generados por el programa aparecerán en esta carpeta.

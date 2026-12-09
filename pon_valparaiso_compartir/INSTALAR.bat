@@ -1,3 +1,5 @@
 @echo off
 cd /d "%~dp0"
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0INSTALAR.ps1"
+if not exist .venv\Scripts\python.exe py -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+if errorlevel 1 pause

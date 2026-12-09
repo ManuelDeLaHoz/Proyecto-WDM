@@ -1,0 +1,79 @@
+{
+  "source": "OpenStreetMap, archivos XML del data.zip aportado (30-10-2026, fecha del archivo)",
+  "sources": [
+    "data/valparaiso_cerros_centro_bellavista___florida_raw.osm",
+    "data/valparaiso_cerros_centro_carcel___panteon_raw.osm",
+    "data/valparaiso_cerros_centro_polanco_raw.osm",
+    "data/valparaiso_cerros_oriente_baron___lecheros_raw.osm",
+    "data/valparaiso_cerros_oriente_placeres_raw.osm",
+    "data/valparaiso_cerros_poniente_alegre___concepcion_raw.osm",
+    "data/valparaiso_cerros_poniente_artilleria___cordillera_raw.osm",
+    "data/valparaiso_cerros_poniente_playa_ancha_raw.osm",
+    "data/valparaiso_plan_y_borde_costero_almendral_raw.osm",
+    "data/valparaiso_plan_y_borde_costero_barrio_puerto_raw.osm",
+    "data/valparaiso_plan_y_borde_costero_brasil___baron_raw.osm"
+  ],
+  "area_km2": 32.8462891078296,
+  "roads": 30125,
+  "edges": 32719,
+  "buildings": 19185,
+  "residential": 1472,
+  "unknown": 17713,
+  "units_residential": 1533,
+  "units_all": 19246,
+  "poles": 70,
+  "bounds": [
+    [
+      -71.661,
+      -33.047
+    ],
+    [
+      -71.661,
+      -33.014
+    ],
+    [
+      -71.623,
+      -33.014
+    ],
+    [
+      -71.606,
+      -33.029
+    ],
+    [
+      -71.596,
+      -33.035
+    ],
+    [
+      -71.582,
+      -33.04
+    ],
+    [
+      -71.575,
+      -33.055
+    ],
+    [
+      -71.581,
+      -33.07
+    ],
+    [
+      -71.604,
+      -33.07
+    ],
+    [
+      -71.623,
+      -33.061
+    ],
+    [
+      -71.642,
+      -33.052
+    ]
+  ],
+  "limitations": "Solo vías y polígonos de edificio simples presentes en los XML; no se procesan multipolígonos ni se verifica cobertura municipal completa. building=yes se considera incierto. Sin building:flats, un punto de demanda por edificio, no censo. Postes OSM sin verificar disponibilidad física.",
+  "supplement": {
+    "total": 1190,
+    "buildings": 0,
+    "addresses": 204,
+    "road_estimates": 986,
+    "rule": "Puntos en vías residential/living_street, >75 m de registros OSM, separación mínima 30 m, excluye polígonos no residenciales conocidos. No son viviendas comprobadas."
+  }
+}
